@@ -103,7 +103,6 @@ class AnyviewToolkitApp:
             ).start()
 
     def stop_countdown(self):
-        """取消当前正在进行的倒计时"""
         if self.cancel_after_id is not None:
             self.root.after_cancel(self.cancel_after_id)
             self.cancel_after_id = None
@@ -114,7 +113,6 @@ class AnyviewToolkitApp:
             self.copy_button.config(state=tk.NORMAL)
             self.type_button.config(state=tk.NORMAL)
             self.status_label.config(text="❌倒计时已取消", fg=Config.warning_color)
-
             self.set_idle_status(Config.reset_time)
 
     def run_task(self, btn, task_func):
@@ -144,7 +142,7 @@ class AnyviewToolkitApp:
         self.set_idle_status(Config.reset_time)
 
     def set_idle_status(self, reset_time):
-        """3 秒后自动还原为“状态：空闲”"""
+        """自动还原为“状态：空闲”"""
         if hasattr(self, "_idle_after_id") and self._idle_after_id is not None:
             self.root.after_cancel(self._idle_after_id)
 
