@@ -17,6 +17,10 @@ class Config:
     copy_question_button_text = "复制题目"
     type_answer_button_text = "输入答案"
 
+    info_color = "blue"
+    warning_color = "orange"
+    success_color = "green"
+
 
 class AnyviewToolkitApp:
     def __init__(self, root):
@@ -65,7 +69,7 @@ class AnyviewToolkitApp:
         self.stop_button.pack(padx=15, pady=10)
 
         # 状态提示标签
-        self.status_label = tk.Label(root, text="状态：空闲", fg="blue")
+        self.status_label = tk.Label(root, text="状态：空闲", fg=Config.info_color)
         self.status_label.pack(pady=10)
 
     def start_countdown(self, btn, remaining: int, task_func, task_name: str):
@@ -77,9 +81,9 @@ class AnyviewToolkitApp:
 
         if remaining > 0 and self.is_counting:
             self.status_label.config(
-                text=f"⏱ {remaining} 秒后执行 {task_name}", fg="blue"
+                text=f"⏱ {remaining} 秒后 {task_name}", fg=Config.info_color
             )
-            # 保存 after ID，以便后续取消
+
             self.cancel_after_id = self.root.after(
                 1000,
                 lambda: self.start_countdown(btn, remaining - 1, task_func, task_name),
@@ -90,7 +94,9 @@ class AnyviewToolkitApp:
             self.cancel_after_id = None
 
             btn.config(text="执行中...")
-            self.status_label.config(text=f"状态：正在执行 {task_name}...", fg="blue")
+            self.status_label.config(
+                text=f"状态：正在执行 {task_name}...", fg=Config.info_color
+            )
 
             threading.Thread(
                 target=self.run_task, args=(btn, task_func), daemon=True
@@ -107,7 +113,7 @@ class AnyviewToolkitApp:
             # 恢复所有功能按钮为可用状态
             self.copy_button.config(state=tk.NORMAL)
             self.type_button.config(state=tk.NORMAL)
-            self.status_label.config(text="❌倒计时已取消", fg="orange")
+            self.status_label.config(text="❌倒计时已取消", fg=Config.warning_color)
 
             self.set_idle_status(Config.reset_time)
 
@@ -131,9 +137,9 @@ class AnyviewToolkitApp:
         )
 
         if msg:
-            self.status_label.config(text=msg, fg="orange")
+            self.status_label.config(text=msg, fg=Config.warning_color)
         else:
-            self.status_label.config(text="✅执行完毕！", fg="green")
+            self.status_label.config(text="✅执行完毕！", fg=Config.success_color)
 
         self.set_idle_status(Config.reset_time)
 
@@ -144,7 +150,7 @@ class AnyviewToolkitApp:
 
         self._idle_after_id = self.root.after(
             reset_time * 1000,
-            lambda: self.status_label.config(text="状态：空闲", fg="blue"),
+            lambda: self.status_label.config(text="状态：空闲", fg=Config.info_color),
         )
 
 
