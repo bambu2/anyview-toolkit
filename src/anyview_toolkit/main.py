@@ -14,6 +14,8 @@ class Config:
     reset_time = 3  # 重置秒数
 
     button_width = 20  # 按钮宽度
+    copy_question_button_text = "复制题目"
+    type_answer_button_text = "输入答案"
 
 
 class AnyviewToolkitApp:
@@ -32,7 +34,10 @@ class AnyviewToolkitApp:
             text="复制题目",
             width=Config.button_width,
             command=lambda: self.start_countdown(
-                self.copy_button, Config.countdown_time, copy_question, "复制题目"
+                self.copy_button,
+                Config.countdown_time,
+                copy_question,
+                Config.copy_question_button_text,
             ),
         )
         self.copy_button.pack(padx=15, pady=10)
@@ -42,7 +47,10 @@ class AnyviewToolkitApp:
             text="输入答案",
             width=Config.button_width,
             command=lambda: self.start_countdown(
-                self.type_button, Config.countdown_time, type_answer, "输入答案"
+                self.type_button,
+                Config.countdown_time,
+                type_answer,
+                Config.type_answer_button_text,
             ),
         )
         self.type_button.pack(padx=15, pady=10)
@@ -106,17 +114,21 @@ class AnyviewToolkitApp:
     def run_task(self, btn, task_func):
         try:
             task_func()
-            self.root.after(0, lambda: self.reset_button(btn, task_name="复制题目"))
+            self.root.after(0, lambda: self.reset_button(btn))
         except pyautogui.FailSafeException:
             self.root.after(
                 0,
-                lambda: self.reset_button(btn, "⚠️已触发安全中断（鼠标移至屏幕角落）", task_name="复制题目"),
+                lambda: self.reset_button(btn, "⚠️已触发安全中断（鼠标移至屏幕角落）"),
             )
 
-    def reset_button(self, btn, msg: str | None = None, task_name: str | None = None):
+    def reset_button(self, btn, msg: str | None = None):
         btn.config(state=tk.NORMAL)
 
-        btn.config(text=task_name)
+        btn.config(
+            text=Config.copy_question_button_text
+            if btn == self.copy_button
+            else Config.type_answer_button_text
+        )
 
         if msg:
             self.status_label.config(text=msg, fg="orange")
