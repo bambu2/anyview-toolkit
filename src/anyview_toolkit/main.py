@@ -1,10 +1,19 @@
 import threading
 import tkinter as tk
+from dataclasses import dataclass
 
 import pyautogui
 
 from anyview_toolkit.copy_question import copy_question
 from anyview_toolkit.type_answer import type_answer
+
+
+@dataclass(frozen=True)
+class Config:
+    countdown_time = 3  # 倒计时秒数
+    reset_time = 3  # 重置秒数
+
+    button_width = 20  # 按钮宽度
 
 
 class AnyviewToolkitApp:
@@ -21,9 +30,9 @@ class AnyviewToolkitApp:
         self.copy_button = tk.Button(
             root,
             text="复制题目",
-            width=20,
+            width=Config.button_width,
             command=lambda: self.start_countdown(
-                self.copy_button, 3, copy_question, "复制题目"
+                self.copy_button, Config.countdown_time, copy_question, "复制题目"
             ),
         )
         self.copy_button.pack(padx=15, pady=10)
@@ -31,18 +40,17 @@ class AnyviewToolkitApp:
         self.type_button = tk.Button(
             root,
             text="输入答案",
-            width=20,
+            width=Config.button_width,
             command=lambda: self.start_countdown(
-                self.type_button, 3, type_answer, "输入答案"
+                self.type_button, Config.countdown_time, type_answer, "输入答案"
             ),
         )
         self.type_button.pack(padx=15, pady=10)
 
-        # --- 新增：停止倒计时按钮 ---
         self.stop_button = tk.Button(
             root,
             text="停止倒计时",
-            width=20,
+            width=Config.button_width,
             fg="red",
             command=self.stop_countdown,
         )
@@ -93,34 +101,38 @@ class AnyviewToolkitApp:
             self.type_button.config(state=tk.NORMAL)
             self.status_label.config(text="❌倒计时已取消", fg="orange")
 
+            self.set_idle_status(Config.reset_time)
+
     def run_task(self, btn, task_func):
         try:
             task_func()
-            self.root.after(0, lambda: self.reset_button(btn))
+            self.root.after(0, lambda: self.reset_button(btn, task_name="复制题目"))
         except pyautogui.FailSafeException:
             self.root.after(
                 0,
-                lambda: self.reset_button(btn, "⚠️已触发安全中断（鼠标移至屏幕角落）"),
+                lambda: self.reset_button(btn, "⚠️已触发安全中断（鼠标移至屏幕角落）", task_name="复制题目"),
             )
 
-    def reset_button(self, btn, msg: str | None = None):
+    def reset_button(self, btn, msg: str | None = None, task_name: str | None = None):
         btn.config(state=tk.NORMAL)
 
-        if btn == self.copy_button:
-            btn.config(text="复制题目")
-        elif btn == self.type_button:
-            btn.config(text="输入答案")
+        btn.config(text=task_name)
 
         if msg:
-            self.status_label.config(text=msg, fg="orange" if "⚠️" in msg else "red")
+            self.status_label.config(text=msg, fg="orange")
         else:
             self.status_label.config(text="✅执行完毕！", fg="green")
 
-        # 1 秒后自动还原为“状态：空闲”
+        self.set_idle_status(Config.reset_time)
+
+    def set_idle_status(self, reset_time):
+        """3 秒后自动还原为“状态：空闲”"""
         if hasattr(self, "_idle_after_id") and self._idle_after_id is not None:
             self.root.after_cancel(self._idle_after_id)
+
         self._idle_after_id = self.root.after(
-            1000, lambda: self.status_label.config(text="状态：空闲", fg="blue")
+            reset_time * 1000,
+            lambda: self.status_label.config(text="状态：空闲", fg="blue"),
         )
 
 
