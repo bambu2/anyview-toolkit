@@ -9,12 +9,11 @@ import pyperclip
 
 @dataclass(frozen=True)
 class Config:
-    intra_group_delay = (0.0, 0.05)
-    inter_group_delay = (0.1, 0.2)
-    wrong_char_rate = 0.05
-    fix_char_delay = (0.1, 0.2)
+    intra_group_delay = (0.0, 0.01)
+    inter_group_delay = (0.1, 0.5)
+    wrong_char_rate = 0.02
+    fix_char_delay = (0.1, 0.5)
     max_group_len = (3, 6)
-
 
 
 _KEYBOARD_ROWS = [
