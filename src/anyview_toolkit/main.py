@@ -73,34 +73,47 @@ class AnyviewToolkitApp:
         self.status_label.pack(pady=10)
 
     def start_countdown(self, btn, remaining: int, task_func, task_name: str):
-        """处理倒计时逻辑（在主线程中运行）"""
-
-        # 禁用功能按钮，防止重复点击
-        btn.config(state=tk.DISABLED)
+        # 禁用所有功能按钮，防止重复点击或交叉触发
+        self.copy_button.config(state=tk.DISABLED)
+        self.type_button.config(state=tk.DISABLED)
         self.is_counting = True
 
         if remaining > 0 and self.is_counting:
             self.status_label.config(
                 text=f"⏱ {remaining} 秒后 {task_name}", fg=Config.info_color
             )
-
             self.cancel_after_id = self.root.after(
                 1000,
                 lambda: self.start_countdown(btn, remaining - 1, task_func, task_name),
             )
         elif self.is_counting:
-            # 倒计时正常结束，清除标记并执行任务
             self.is_counting = False
             self.cancel_after_id = None
-
             btn.config(text="执行中...")
             self.status_label.config(
                 text=f"状态：正在执行 {task_name}...", fg=Config.info_color
             )
-
             threading.Thread(
                 target=self.run_task, args=(btn, task_func), daemon=True
             ).start()
+
+    def reset_button(self, btn, msg: str | None = None):
+        # 恢复所有功能按钮
+        self.copy_button.config(state=tk.NORMAL)
+        self.type_button.config(state=tk.NORMAL)
+
+        btn.config(
+            text=Config.copy_question_button_text
+            if btn == self.copy_button
+            else Config.type_answer_button_text
+        )
+
+        if msg:
+            self.status_label.config(text=msg, fg=Config.warning_color)
+        else:
+            self.status_label.config(text="✅执行完毕！", fg=Config.success_color)
+
+        self.set_idle_status(Config.reset_time)
 
     def stop_countdown(self):
         if self.cancel_after_id is not None:
@@ -109,7 +122,6 @@ class AnyviewToolkitApp:
 
         if self.is_counting:
             self.is_counting = False
-            # 恢复所有功能按钮为可用状态
             self.copy_button.config(state=tk.NORMAL)
             self.type_button.config(state=tk.NORMAL)
             self.status_label.config(text="❌倒计时已取消", fg=Config.warning_color)
@@ -124,22 +136,6 @@ class AnyviewToolkitApp:
                 0,
                 lambda: self.reset_button(btn, "⚠️已触发安全中断（鼠标移至屏幕角落）"),
             )
-
-    def reset_button(self, btn, msg: str | None = None):
-        btn.config(state=tk.NORMAL)
-
-        btn.config(
-            text=Config.copy_question_button_text
-            if btn == self.copy_button
-            else Config.type_answer_button_text
-        )
-
-        if msg:
-            self.status_label.config(text=msg, fg=Config.warning_color)
-        else:
-            self.status_label.config(text="✅执行完毕！", fg=Config.success_color)
-
-        self.set_idle_status(Config.reset_time)
 
     def set_idle_status(self, reset_time):
         """自动还原为“状态：空闲”"""
